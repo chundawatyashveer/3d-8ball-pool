@@ -354,12 +354,69 @@
     scene.add(floorMesh);
 
     const upperWallMat = new THREE.MeshStandardMaterial({ color: 0x9c8e7b, roughness: 0.9 });
-    const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x261108, roughness: 0.5 });
+    const wainscotMat = new THREE.MeshStandardMaterial({ color: 0x261108, roughness: 0.45 });
+    const leatherMat = new THREE.MeshStandardMaterial({ color: 0x3b2318, roughness: 0.42 });
+
     [[0, -3.2, 0], [-3.8, 0, Math.PI / 2], [3.8, 0, -Math.PI / 2]].forEach(([wx, wz, rotY]) => {
       const wg = new THREE.Group(); wg.position.set(wx, 0, wz); wg.rotation.y = rotY;
       const up = new THREE.Mesh(new THREE.BoxGeometry(8, 2.2, 0.1), upperWallMat); up.position.y = 1.1;
       const lo = new THREE.Mesh(new THREE.BoxGeometry(8, 1.1, 0.14), wainscotMat); lo.position.y = -0.4;
-      wg.add(up, lo); scene.add(wg);
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(8, 0.08, 0.18), wainscotMat); rail.position.y = 0.15;
+      wg.add(up, lo, rail);
+      for (let x = -3.2; x <= 3.2; x += 0.8) {
+        const trim = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.0, 0.16), wainscotMat);
+        trim.position.set(x, -0.4, 0);
+        wg.add(trim);
+      }
+      scene.add(wg);
+    });
+
+    // Framed Vintage Art on Back Wall
+    [-1.4, 0, 1.4].forEach(px => {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.52, 0.04), brassMat);
+      frame.position.set(px, 0.85, -3.12);
+      const canvas = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.44, 0.05), new THREE.MeshStandardMaterial({ color: 0x2c3539, roughness: 0.8 }));
+      canvas.position.set(px, 0.85, -3.11);
+      scene.add(frame, canvas);
+    });
+
+    // Leather Club Armchairs in Back Corners
+    [-1.9, 1.9].forEach(cx => {
+      const chair = new THREE.Group();
+      chair.position.set(cx, -0.65, -2.5);
+      chair.rotation.y = cx < 0 ? 0.35 : -0.35;
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.25, 0.65), leatherMat);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.18), leatherMat);
+      back.position.set(0, 0.3, -0.24);
+      chair.add(seat, back);
+      scene.add(chair);
+    });
+
+    // Overhead 3-Shade Brass & Emerald Pool Lamp
+    const lampGroup = new THREE.Group();
+    lampGroup.position.set(0, 1.42, 0);
+    const lampBar = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.6, 12), brassMat);
+    lampBar.rotation.x = Math.PI / 2;
+    lampGroup.add(lampBar);
+    [-0.55, 0, 0.55].forEach(zOff => {
+      const shade = new THREE.Mesh(
+        new THREE.ConeGeometry(0.22, 0.16, 24, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x0c4a26, roughness: 0.2, metalness: 0.1, side: THREE.DoubleSide })
+      );
+      shade.position.set(0, -0.06, zOff);
+      lampGroup.add(shade);
+    });
+    scene.add(lampGroup);
+
+    // Pearl Diamond Rail Sights on Mahogany Rails
+    const diamondMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.2, metalness: 0.3 });
+    [-0.35, 0, 0.35].forEach(dx => {
+      [-TABLE_L / 2 - 0.03, TABLE_L / 2 + 0.03].forEach(dz => {
+        const d = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.004, 0.016), diamondMat);
+        d.rotation.y = Math.PI / 4;
+        d.position.set(dx, 0.052, dz);
+        scene.add(d);
+      });
     });
 
     function addCushion(x, y, z, hx, hy, hz) {
