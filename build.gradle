@@ -1,0 +1,51 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.pool8'
+version = '1.0.0-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    jmeVersion = '3.6.1-stable'
+    minieVersion = '8.2.0'
+    googleOAuthVersion = '1.36.0'
+}
+
+dependencies {
+    // jMonkeyEngine 3 Core & Desktop LWJGL3 Renderer
+    implementation "org.jmonkeyengine:jme3-core:${jmeVersion}"
+    implementation "org.jmonkeyengine:jme3-desktop:${jmeVersion}"
+    implementation "org.jmonkeyengine:jme3-lwjgl3:${jmeVersion}"
+
+    // Minie (Bullet Physics for jME3)
+    implementation "com.github.stephengold:Minie:${minieVersion}"
+
+    // Google OAuth 2.0 Desktop Flow (Local HTTP Callback Server)
+    implementation "com.google.oauth-client:google-oauth-client-jetty:${googleOAuthVersion}"
+    implementation "com.google.oauth-client:google-oauth-client-java6:${googleOAuthVersion}"
+    implementation "com.google.apis:google-api-services-oauth2:v2-rev20200213-2.0.0"
+    implementation "com.google.http-client:google-http-client-gson:1.44.2"
+
+    // Lightweight WebSocket Client/Server & JSON Serialization
+    implementation 'org.java-websocket:Java-WebSocket:1.5.7'
+    implementation 'com.google.code.gson:gson:2.11.0'
+}
+
+application {
+    mainClass = 'com.pool8.core.Main'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
