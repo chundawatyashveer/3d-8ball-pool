@@ -197,6 +197,7 @@
     import * as THREE from 'https://esm.sh/three@0.164.1';
     import { OrbitControls } from 'https://esm.sh/three@0.164.1/examples/jsm/controls/OrbitControls.js';
     import { RoomEnvironment } from 'https://esm.sh/three@0.164.1/examples/jsm/environments/RoomEnvironment.js';
+    import { RGBELoader } from 'https://esm.sh/three@0.164.1/examples/jsm/loaders/RGBELoader.js';
     import * as CANNON from 'https://esm.sh/cannon-es@0.20.0';
 
     const TABLE_W = 1.42;
@@ -291,7 +292,16 @@
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environmentIntensity = 0.38;
+    scene.environmentIntensity = 0.45;
+    new RGBELoader().load(
+      'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/lebombo_1k.hdr',
+      (hdrTex) => {
+        hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+        scene.environment = pmrem.fromEquirectangular(hdrTex).texture;
+        scene.environmentIntensity = 0.65;
+        hdrTex.dispose();
+      }
+    );
 
     const orbit = new OrbitControls(camera, renderer.domElement);
     orbit.enableDamping = true;
